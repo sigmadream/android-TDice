@@ -236,9 +236,9 @@ fun SessionHomeScreen(
 
                             // 결과 확인 모드 vs 입력 모드
                             if (currentRollResult != null) {
-                                // 굴림 결과 시각화 모드
+                                // 굴림 결과 시각화 모드 (8-Bit LED 매트릭스 애니메이션 적용)
                                 Spacer(modifier = Modifier.height(24.dp))
-                                DiceResultVisualizer(rollResult = currentRollResult!!)
+                                EightBitDiceVisualizer(rollResult = currentRollResult!!)
                             } else {
                                 // 굴림 설정 모드
                                 Card(

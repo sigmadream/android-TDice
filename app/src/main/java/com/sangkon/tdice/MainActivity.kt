@@ -20,10 +20,7 @@ import com.sangkon.tdice.ui.SettingsScreen
 import com.sangkon.tdice.ui.theme.TDiceTheme
 
 enum class AppScreen {
-    JOIN_SESSION,
-    HOME,
-    HISTORY,
-    SETTINGS
+    JOIN_SESSION, HOME, HISTORY, SETTINGS
 }
 
 class MainActivity : ComponentActivity() {
@@ -60,6 +57,7 @@ fun DiceApp() {
             AppScreen.HISTORY, AppScreen.SETTINGS, AppScreen.JOIN_SESSION -> {
                 currentScreen = AppScreen.HOME
             }
+
             else -> {}
         }
     }
@@ -68,17 +66,15 @@ fun DiceApp() {
         Crossfade(targetState = currentScreen, label = "ScreenTransition") { screen ->
             when (screen) {
                 AppScreen.JOIN_SESSION -> {
-                    SessionJoinScreen(
-                        onCreateSession = { name, seed, nickname ->
-                            sessionManager.createSession(name, seed, nickname)
-                            currentScreen = AppScreen.HOME
-                        },
-                        onJoinSession = { code, nickname ->
-                            sessionManager.joinSession(code, nickname)
-                            currentScreen = AppScreen.HOME
-                        }
-                    )
+                    SessionJoinScreen(onCreateSession = { name, seed, nickname ->
+                        sessionManager.createSession(name, seed, nickname)
+                        currentScreen = AppScreen.HOME
+                    }, onJoinSession = { code, nickname ->
+                        sessionManager.joinSession(code, nickname)
+                        currentScreen = AppScreen.HOME
+                    })
                 }
+
                 AppScreen.HOME -> {
                     SessionHomeScreen(
                         sessionState = sessionState,
@@ -100,9 +96,9 @@ fun DiceApp() {
                         },
                         onNextTurn = {
                             sessionManager.nextTurn()
-                        }
-                    )
+                        })
                 }
+
                 AppScreen.HISTORY -> {
                     val participantNames = remember(sessionState.participants) {
                         sessionState.participants.map { it.displayName }
@@ -115,25 +111,19 @@ fun DiceApp() {
                         },
                         onSelectRoll = { roll ->
                             selectedRollForDetail = roll
-                        }
-                    )
+                        })
                 }
+
                 AppScreen.SETTINGS -> {
-                    SettingsScreen(
-                        sessionState = sessionState,
-                        onToggleSimulation = { active ->
-                            sessionManager.toggleSimulation(active)
-                        },
-                        onNavigateBack = {
-                            currentScreen = AppScreen.HOME
-                        },
-                        onUpdateSessionInfo = { name, seed ->
-                            sessionManager.updateSessionInfo(name, seed)
-                        },
-                        onUpdateParticipantName = { userId, newName ->
-                            sessionManager.updateParticipantName(userId, newName)
-                        }
-                    )
+                    SettingsScreen(sessionState = sessionState, onToggleSimulation = { active ->
+                        sessionManager.toggleSimulation(active)
+                    }, onNavigateBack = {
+                        currentScreen = AppScreen.HOME
+                    }, onUpdateSessionInfo = { name, seed ->
+                        sessionManager.updateSessionInfo(name, seed)
+                    }, onUpdateParticipantName = { userId, newName ->
+                        sessionManager.updateParticipantName(userId, newName)
+                    })
                 }
             }
         }
@@ -141,9 +131,7 @@ fun DiceApp() {
         // 특정 주사위 롤 상세 바텀 시트
         selectedRollForDetail?.let { roll ->
             HistoryDetailBottomSheet(
-                roll = roll,
-                onDismiss = { selectedRollForDetail = null }
-            )
+                roll = roll, onDismiss = { selectedRollForDetail = null })
         }
     }
 }

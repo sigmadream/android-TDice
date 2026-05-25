@@ -23,9 +23,7 @@ object DeterministicRng {
 
     // 결정적 롤링 수행
     fun roll(
-        globalSeed: String,
-        rollIndex: Long,
-        expressionStr: String
+        globalSeed: String, rollIndex: Long, expressionStr: String
     ): DeterministicRollOutcome {
         val expr = DiceExpressionParser.parse(expressionStr) ?: DiceExpression(1, 20, null, null, 0)
         val derivedSeed = getDerivedSeed(globalSeed, rollIndex, expressionStr)
@@ -74,8 +72,5 @@ object DeterministicRng {
 }
 
 data class DeterministicRollOutcome(
-    val rawDice: List<Int>,
-    val keptIndices: List<Boolean>,
-    val total: Int,
-    val derivedSeed: Long
+    val rawDice: List<Int>, val keptIndices: List<Boolean>, val total: Int, val derivedSeed: Long
 )

@@ -32,7 +32,7 @@ data class SessionState(
 
 class SessionManager {
     private val diceRoller = DiceRoller()
-    
+
     private val _sessionState = MutableStateFlow(SessionState())
     val sessionState: StateFlow<SessionState> = _sessionState.asStateFlow()
 
@@ -46,11 +46,9 @@ class SessionManager {
     fun createSession(sessionName: String, seed: String, myNickname: String) {
         val sessionId = UUID.randomUUID().toString().substring(0, 8).uppercase()
         val myUser = Participant(
-            userId = UUID.randomUUID().toString(),
-            displayName = myNickname,
-            role = "host"
+            userId = UUID.randomUUID().toString(), displayName = myNickname, role = "host"
         )
-        
+
         // 가상 플레이어 기본 추가
         val virtualPlayers = listOf(
             Participant(UUID.randomUUID().toString(), "GM Sangkon", "host"),
@@ -77,9 +75,7 @@ class SessionManager {
     // 기존 세션 참가
     fun joinSession(sessionCode: String, myNickname: String) {
         val myUser = Participant(
-            userId = UUID.randomUUID().toString(),
-            displayName = myNickname,
-            role = "player"
+            userId = UUID.randomUUID().toString(), displayName = myNickname, role = "player"
         )
 
         // 가상 세션 정보 생성 (코드 기반 세션 복구 모사)
@@ -112,11 +108,13 @@ class SessionManager {
     fun rollDice(expression: String): RollResult {
         val currentState = _sessionState.value
         val participants = currentState.participants
-        val currentShooter = if (participants.isNotEmpty()) participants[currentState.currentTurnIndex % participants.size] else currentState.myUser ?: Participant("unknown", "Guest", "player")
+        val currentShooter =
+            if (participants.isNotEmpty()) participants[currentState.currentTurnIndex % participants.size] else currentState.myUser
+                ?: Participant("unknown", "Guest", "player")
 
         // 롤 인덱스 단일 락 형태 (서버 권위식 동기화 제어)
         val currentIndex = currentState.nextRollIndex
-        
+
         val rollResult = diceRoller.roll(
             sessionId = currentState.sessionId,
             userId = currentShooter.userId,
@@ -147,7 +145,7 @@ class SessionManager {
         simulationJob?.cancel()
         simulationJob = scope.launch {
             val expressions = listOf("1d20", "2d6+3", "4d6kh3", "1d100", "3d10-2", "2d12+1", "1d4")
-            
+
             while (true) {
                 delay(Random.nextLong(12000, 20000)) // 12초에서 20초 사이 무작위 지연
 
@@ -155,7 +153,8 @@ class SessionManager {
                 if (!currentState.isSimulationActive || currentState.isClosed) continue
 
                 // 본인 유저가 아닌 다른 가상 플레이어 중 무작위 1명 선택
-                val virtualPlayers = currentState.participants.filter { it.userId != currentState.myUser?.userId }
+                val virtualPlayers =
+                    currentState.participants.filter { it.userId != currentState.myUser?.userId }
                 if (virtualPlayers.isEmpty()) continue
 
                 val shooter = virtualPlayers.random()
@@ -198,8 +197,7 @@ class SessionManager {
         val current = _sessionState.value
         _sessionState.value = current.copy(
             sessionName = sessionName.ifBlank { current.sessionName },
-            seed = seed.ifBlank { current.seed }
-        )
+            seed = seed.ifBlank { current.seed })
     }
 
     // 특정 참가자의 이름 변경
@@ -215,8 +213,7 @@ class SessionManager {
             current.myUser
         }
         _sessionState.value = current.copy(
-            participants = updatedParticipants,
-            myUser = updatedMyUser
+            participants = updatedParticipants, myUser = updatedMyUser
         )
     }
 }

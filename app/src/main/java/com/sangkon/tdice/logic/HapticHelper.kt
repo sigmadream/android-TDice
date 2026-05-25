@@ -14,8 +14,7 @@ object HapticHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
         } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(15)
+            @Suppress("DEPRECATION") vibrator.vibrate(15)
         }
     }
 
@@ -23,11 +22,12 @@ object HapticHelper {
     fun triggerSuccess(context: Context) {
         val vibrator = getVibrator(context) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val effect = VibrationEffect.createWaveform(longArrayOf(0, 50, 40, 50), intArrayOf(0, 180, 0, 255), -1)
+            val effect = VibrationEffect.createWaveform(
+                longArrayOf(0, 50, 40, 50), intArrayOf(0, 180, 0, 255), -1
+            )
             vibrator.vibrate(effect)
         } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(100)
+            @Suppress("DEPRECATION") vibrator.vibrate(100)
         }
     }
 
@@ -36,24 +36,21 @@ object HapticHelper {
         val vibrator = getVibrator(context) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val effect = VibrationEffect.createWaveform(
-                longArrayOf(0, 100, 50, 150, 50, 200),
-                intArrayOf(0, 128, 0, 192, 0, 255),
-                -1
+                longArrayOf(0, 100, 50, 150, 50, 200), intArrayOf(0, 128, 0, 192, 0, 255), -1
             )
             vibrator.vibrate(effect)
         } else {
-            @Suppress("DEPRECATION")
-            vibrator.vibrate(longArrayOf(0, 80, 40, 120), -1)
+            @Suppress("DEPRECATION") vibrator.vibrate(longArrayOf(0, 80, 40, 120), -1)
         }
     }
 
     private fun getVibrator(context: Context): Vibrator? {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+            val vibratorManager =
+                context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
             vibratorManager?.defaultVibrator
         } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            @Suppress("DEPRECATION") context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
     }
 }

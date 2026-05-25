@@ -3,25 +3,22 @@ package com.sangkon.tdice.logic
 import java.util.regex.Pattern
 
 enum class KeepType {
-    KEEP_HIGH,
-    KEEP_LOW
+    KEEP_HIGH, KEEP_LOW
 }
 
 data class DiceExpression(
-    val count: Int,
-    val sides: Int,
-    val keepType: KeepType?,
-    val keepCount: Int?,
-    val modifier: Int
+    val count: Int, val sides: Int, val keepType: KeepType?, val keepCount: Int?, val modifier: Int
 )
 
 object DiceExpressionParser {
-    private val pattern = Pattern.compile("^(\\d+)?d(\\d+)(?:(kh|kl)(\\d+))?(?:([+-]\\d+))?$", Pattern.CASE_INSENSITIVE)
+    private val pattern = Pattern.compile(
+        "^(\\d+)?d(\\d+)(?:(kh|kl)(\\d+))?(?:([+-]\\d+))?$", Pattern.CASE_INSENSITIVE
+    )
 
     fun parse(expr: String): DiceExpression? {
         val cleaned = expr.replace("\\s+".toRegex(), "")
         val matcher = pattern.matcher(cleaned)
-        
+
         if (!matcher.matches()) {
             return null
         }
